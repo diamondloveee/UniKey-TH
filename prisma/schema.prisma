@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ProgramStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum RequirementGroup {
+  MINIMUM
+  SCORING
+  DOCUMENTS
+  NOTES
+}
+
+enum RequirementOperator {
+  GTE
+  LTE
+  EQ
+}
+
+enum IssueStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  REJECTED
+}
+
+model Program {
+  id            Int           @id @default(autoincrement())
+  slug          String        @unique
+  status        ProgramStatus @default(DRAFT)
+  verified      Boolean       @default(false)
+  verifiedAt    DateTime?
+  verifiedBy    String?
+  lastCheckedAt DateTime?
+
+  university   String
+  faculty      String?
+  programName  String
+  round        String
+  year         Int
+  field        String?
+  description  String?
+  deadlineText String?
+
+  requirements Requirement[]
+  sources      Source[]
+  issues       IssueReport[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([university])
+  @@index([year, round])
+}
+
+model Requirement {
+  id         Int                 @id @default(autoincrement())
+  programId  Int
+  group      RequirementGroup
+  kind       String
+  operator   RequirementOperator @default(GTE)
+  minValue   Float?
+  maxValue   Float?
+  weight     Float?
+  isRequired Boolean             @default(true)
+  note       String?
+  rawText    String?
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([programId, kind])
+}
+
+model Source {
+  id          Int      @id @default(autoincrement())
+  programId   Int
+  title       String
+  url         String
+  publishedAt DateTime?
+  fetchedAt   DateTime?
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([programId])
+}
+
+model UpdateLog {
+  id           Int      @id @default(autoincrement())
+  entityType   String
+  entityId     String
+  action       String
+  changedFields Json?
+  actor        String
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model IssueReport {
+  id            Int         @id @default(autoincrement())
+  programId     Int?
+  message       String
+  reporterEmail String?
+  suggestedUrl  String?
+  status        IssueStatus @default(OPEN)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  program Program? @relation(fields: [programId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  active       Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
