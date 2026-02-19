@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 33% 96%;
+    --foreground: 24 18% 14%;
+    --muted: 34 22% 92%;
+    --muted-foreground: 24 10% 42%;
+    --card: 0 0% 100%;
+    --card-foreground: 24 18% 14%;
+    --border: 31 16% 84%;
+    --input: 31 16% 84%;
+    --ring: 23 70% 42%;
+    --primary: 23 70% 42%;
+    --primary-foreground: 35 50% 98%;
+    --secondary: 36 28% 90%;
+    --secondary-foreground: 24 18% 16%;
+    --accent: 35 34% 90%;
+    --accent-foreground: 24 18% 16%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --success: 151 52% 36%;
+    --success-foreground: 0 0% 98%;
+    --warning: 37 88% 46%;
+    --warning-foreground: 0 0% 12%;
+    --radius: 0.9rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans), "Sarabun", "Noto Sans Thai", "Segoe UI", sans-serif;
+    background-image: radial-gradient(circle at top, hsl(var(--secondary)), hsl(var(--background)));
+  }
+
+  h1 {
+    @apply text-3xl font-semibold tracking-tight md:text-4xl;
+  }
+
+  h2 {
+    @apply text-xl font-semibold tracking-tight md:text-2xl;
+  }
+
+  h3 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+
+  p {
+    @apply text-sm leading-relaxed md:text-base;
+  }
+}
